@@ -1,0 +1,618 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabaseClient";
+import ModelSelector from "./ModelSelector";
+import ThemeToggle from "./ThemeToggle";
+import type { Conversation, UserApiKeys } from "@/lib/types";
+import { groupConversationsByDate } from "@/lib/utils";
+
+interface SidebarProps {
+  conversations: Conversation[];
+  activeId: string | null;
+  selectedModelId: string;
+  userApiKeys: UserApiKeys;
+  systemPrompt: string;
+  user: { email: string } | null;
+  onSelectConversation: (id: string) => void;
+  onNewConversation: () => void;
+  onModelChange: (modelId: string) => void;
+  onSystemPromptChange: (prompt: string) => void;
+  onOpenKeyModal: () => void;
+  onBackup: () => void;
+  onRestoreBackup: () => void;
+}
+
+type Tab = "chats" | "settings";
+
+const API_KEY_CONFIGS = [
+  { id: "gemini" as const, label: "Google Gemini" },
+  { id: "deepseek" as const, label: "DeepSeek" },
+];
+
+export default function Sidebar({
+  conversations,
+  activeId,
+  selectedModelId,
+  userApiKeys,
+  systemPrompt,
+  user,
+  onSelectConversation,
+  onNewConversation,
+  onModelChange,
+  onSystemPromptChange,
+  onOpenKeyModal,
+  onBackup,
+  onRestoreBackup,
+}: SidebarProps) {
+  const supabase = createClient();
+  const [tab, setTab] = useState<Tab>("chats");
+
+  const groups = groupConversationsByDate(conversations);
+
+  return (
+    <aside
+      style={{
+        width: 260,
+        minWidth: 260,
+        background: "var(--bg-sidebar)",
+        borderRight: "1px solid rgba(0,212,255,0.08)",
+        display: "flex",
+        flexDirection: "column",
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      {/* 右边缘光线 */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          width: 1,
+          height: "100%",
+          background:
+            "linear-gradient(to bottom, transparent, rgba(0,212,255,0.25), transparent)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Logo + 模型选择 */}
+      <div
+        style={{
+          padding: "20px 16px 16px",
+          borderBottom: "1px solid rgba(255,255,255,0.05)",
+        }}
+      >
+        {/* Logo */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+          <div
+            style={{
+              width: 32,
+              height: 32,
+              background: "linear-gradient(135deg, #00d4ff, #7c6af7)",
+              borderRadius: 8,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 13,
+              fontWeight: 700,
+              color: "#080810",
+              animation: "glowPulse 3s ease-in-out infinite",
+              flexShrink: 0,
+            }}
+          >
+            PC
+          </div>
+          <div>
+            <div
+              style={{
+                fontSize: 15,
+                fontWeight: 700,
+                letterSpacing: "0.5px",
+                background: "linear-gradient(90deg, #00d4ff, #a78bfa)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              PolyChat
+            </div>
+            <div
+              style={{
+                fontSize: 9,
+                color: "var(--logo-sub-text)",
+                fontFamily: "var(--font-mono)",
+                letterSpacing: "1.5px",
+                textTransform: "uppercase",
+              }}
+            >
+              v0.1.0-alpha
+            </div>
+          </div>
+          <ThemeToggle />
+        </div>
+
+        {/* 模型选择器 */}
+        <ModelSelector value={selectedModelId} onChange={onModelChange} />
+      </div>
+
+      {/* Tabs */}
+      <div
+        style={{
+          display: "flex",
+          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          padding: "0 8px",
+        }}
+      >
+        {(["chats", "settings"] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            style={{
+              flex: 1,
+              padding: "10px 0",
+              background: "none",
+              border: "none",
+              borderBottom: `2px solid ${tab === t ? "#00d4ff" : "transparent"}`,
+              color: tab === t ? "#00d4ff" : "rgba(255,255,255,0.3)",
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: "0.5px",
+              cursor: "pointer",
+              fontFamily: "var(--font-sans)",
+              transition: "all 0.2s",
+            }}
+          >
+            {t === "chats" ? "对话" : "设置"}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      <div style={{ flex: 1, overflowY: "auto", padding: 8 }}>
+        {tab === "chats" ? (
+          <>
+            {/* 新建对话 */}
+            <button
+              onClick={onNewConversation}
+              style={{
+                width: "100%",
+                padding: "9px 12px",
+                background: "rgba(0,212,255,0.06)",
+                border: "1px dashed rgba(0,212,255,0.22)",
+                borderRadius: 8,
+                color: "#00d4ff",
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                marginBottom: 8,
+                transition: "all 0.2s",
+                fontFamily: "var(--font-sans)",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  "rgba(0,212,255,0.12)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor =
+                  "rgba(0,212,255,0.45)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  "rgba(0,212,255,0.06)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor =
+                  "rgba(0,212,255,0.22)";
+              }}
+            >
+              ＋ 新建对话
+            </button>
+
+            {/* 对话列表 */}
+            {groups.length === 0 && (
+              <div
+                style={{
+                  textAlign: "center",
+                  padding: "32px 16px",
+                  fontSize: 12,
+                  color: "rgba(255,255,255,0.2)",
+                  fontFamily: "var(--font-mono)",
+                }}
+              >
+                暂无对话记录
+                <br />
+                点击上方开始
+              </div>
+            )}
+
+            {groups.map(({ label, items }) => (
+              <div key={label}>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: "rgba(255,255,255,0.22)",
+                    letterSpacing: "1.5px",
+                    textTransform: "uppercase",
+                    fontFamily: "var(--font-mono)",
+                    padding: "8px 8px 4px",
+                  }}
+                >
+                  {label}
+                </div>
+                {items.map((conv) => (
+                  <button
+                    key={conv.id}
+                    onClick={() => onSelectConversation(conv.id)}
+                    style={{
+                      width: "100%",
+                      padding: "9px 10px",
+                      borderRadius: 8,
+                      cursor: "pointer",
+                      marginBottom: 2,
+                      border: `1px solid ${
+                        activeId === conv.id
+                          ? "rgba(0,212,255,0.15)"
+                          : "transparent"
+                      }`,
+                      background:
+                        activeId === conv.id
+                          ? "rgba(0,212,255,0.07)"
+                          : "transparent",
+                      textAlign: "left",
+                      transition: "all 0.15s",
+                      fontFamily: "var(--font-sans)",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (activeId !== conv.id) {
+                        (e.currentTarget as HTMLButtonElement).style.background =
+                          "rgba(255,255,255,0.04)";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (activeId !== conv.id) {
+                        (e.currentTarget as HTMLButtonElement).style.background =
+                          "transparent";
+                      }
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color:
+                          activeId === conv.id
+                            ? "#e2e8f0"
+                            : "rgba(255,255,255,0.7)",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        marginBottom: 3,
+                      }}
+                    >
+                      {conv.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 10,
+                        color: "rgba(255,255,255,0.22)",
+                        fontFamily: "var(--font-mono)",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {conv.modelId}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </>
+        ) : (
+          /* Settings Tab */
+          <div style={{ padding: "4px 0" }}>
+
+            {/* ── 账户区块 ── */}
+            <div style={{ marginBottom: 20 }}>
+              <SectionLabel>账户</SectionLabel>
+              {user ? (
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.06)",
+                    borderRadius: 8,
+                    padding: "9px 12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: "rgba(255,255,255,0.5)",
+                      fontFamily: "var(--font-mono)",
+                      marginBottom: 8,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user.email}
+                  </div>
+                  <button
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      window.location.href = "/login";
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "6px 0",
+                      background: "rgba(239,68,68,0.08)",
+                      border: "1px solid rgba(239,68,68,0.15)",
+                      borderRadius: 6,
+                      color: "#f87171",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      fontFamily: "var(--font-sans)",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.15)";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.08)";
+                    }}
+                  >
+                    登出
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => { window.location.href = "/login"; }}
+                  style={{
+                    width: "100%",
+                    padding: "9px 12px",
+                    background: "linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,106,247,0.1))",
+                    border: "1px solid rgba(0,212,255,0.2)",
+                    borderRadius: 8,
+                    color: "#00d4ff",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    fontFamily: "var(--font-sans)",
+                    transition: "all 0.2s",
+                    textAlign: "center",
+                  }}
+                >
+                  登录 / 注册
+                </button>
+              )}
+            </div>
+
+            {/* API Keys */}
+            <div style={{ marginBottom: 20 }}>
+              <SectionLabel>API 密钥</SectionLabel>
+              {API_KEY_CONFIGS.map((cfg) => {
+                const isSet = Boolean(userApiKeys[cfg.id]);
+                return (
+                  <div
+                    key={cfg.id}
+                    style={{
+                      background: "rgba(255,255,255,0.02)",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      borderRadius: 8,
+                      padding: "9px 12px",
+                      marginBottom: 6,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        flex: 1,
+                        color: "rgba(255,255,255,0.7)",
+                      }}
+                    >
+                      {cfg.label}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontFamily: "var(--font-mono)",
+                        padding: "2px 8px",
+                        borderRadius: 4,
+                        ...(isSet
+                          ? {
+                              background: "rgba(52,168,83,0.12)",
+                              color: "#34a853",
+                              border: "1px solid rgba(52,168,83,0.2)",
+                            }
+                          : {
+                              background: "rgba(255,255,255,0.04)",
+                              color: "rgba(255,255,255,0.25)",
+                              border: "1px solid rgba(255,255,255,0.08)",
+                            }),
+                      }}
+                    >
+                      {isSet ? "已配置" : "未设置"}
+                    </span>
+                    <button
+                      onClick={onOpenKeyModal}
+                      style={{
+                        fontSize: 11,
+                        color: "#00d4ff",
+                        cursor: "pointer",
+                        background: "none",
+                        border: "none",
+                        fontFamily: "var(--font-sans)",
+                        fontWeight: 600,
+                        opacity: 0.7,
+                        transition: "opacity 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLButtonElement).style.opacity = "1";
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLButtonElement).style.opacity = "0.7";
+                      }}
+                    >
+                      {isSet ? "更改" : "设置"}
+                    </button>
+                  </div>
+                );
+              })}
+              <p
+                style={{
+                  fontSize: 10,
+                  color: "rgba(255,255,255,0.18)",
+                  fontFamily: "var(--font-mono)",
+                  lineHeight: 1.7,
+                  marginTop: 4,
+                }}
+              >
+                密钥仅本次会话有效，不持久化存储
+              </p>
+            </div>
+
+            {/* System Prompt */}
+            <div style={{ marginBottom: 20 }}>
+              <SectionLabel>全局系统提示词</SectionLabel>
+              <textarea
+                value={systemPrompt}
+                onChange={(e) => onSystemPromptChange(e.target.value)}
+                placeholder="输入全局系统提示词，对所有新对话生效..."
+                rows={5}
+                style={{
+                  width: "100%",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: 8,
+                  padding: 10,
+                  color: "rgba(255,255,255,0.7)",
+                  fontSize: 11.5,
+                  fontFamily: "var(--font-mono)",
+                  lineHeight: 1.65,
+                  resize: "vertical",
+                  outline: "none",
+                  transition: "border-color 0.2s",
+                  minHeight: 90,
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "rgba(0,212,255,0.25)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+                }}
+              />
+            </div>
+
+            {/* 本地存档 */}
+            <div>
+              <SectionLabel>本地存档</SectionLabel>
+              <button
+                onClick={onBackup}
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderRadius: 8,
+                  color: "rgba(255,255,255,0.7)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  marginBottom: 6,
+                  fontFamily: "var(--font-sans)",
+                  transition: "all 0.2s",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.06)";
+                }}
+              >
+                <span style={{ fontSize: 14 }}>💾</span>
+                备份当前所有记录
+              </button>
+              <button
+                onClick={onRestoreBackup}
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderRadius: 8,
+                  color: "rgba(255,255,255,0.7)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  fontFamily: "var(--font-sans)",
+                  transition: "all 0.2s",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.06)";
+                }}
+              >
+                <span style={{ fontSize: 14 }}>♻️</span>
+                从备份恢复
+              </button>
+              <p
+                style={{
+                  fontSize: 10,
+                  color: "rgba(255,255,255,0.18)",
+                  fontFamily: "var(--font-mono)",
+                  lineHeight: 1.7,
+                  marginTop: 6,
+                }}
+              >
+                存档保存于浏览器 localStorage
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        fontSize: 10,
+        color: "rgba(255,255,255,0.28)",
+        letterSpacing: "1.5px",
+        textTransform: "uppercase",
+        fontFamily: "var(--font-mono)",
+        marginBottom: 8,
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+      }}
+    >
+      {children}
+      <div
+        style={{
+          flex: 1,
+          height: 1,
+          background: "rgba(255,255,255,0.05)",
+        }}
+      />
+    </div>
+  );
+}

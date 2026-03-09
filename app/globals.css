@@ -1,0 +1,347 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #080810;
+  --bg-sidebar: #0d0d1a;
+  --bg-surface: #13131f;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(0, 212, 255, 0.15);
+  --accent-cyan: #00d4ff;
+  --accent-purple: #7c6af7;
+  --text-primary: #e2e8f0;
+  --text-secondary: rgba(255, 255, 255, 0.5);
+  --text-muted: rgba(255, 255, 255, 0.25);
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Syne', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  /* ← 改为引用变量，跟随主题切换 */
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+::selection {
+  background: rgba(0, 212, 255, 0.2);
+  color: var(--text-primary);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(0, 212, 255, 0.25); }
+  50%       { box-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50%       { opacity: 1;   transform: scale(1); }
+}
+
+@keyframes scanline {
+  0%   { top: -2px; }
+  100% { top: 100vh; }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideIn 0.2s ease-out;
+}
+
+/* =============================================
+   深色主题（默认）
+   ============================================= */
+:root,
+.dark {
+  --bg-base: #080810;
+  --bg-sidebar: #0d0d1a;
+  --bg-surface: #13131f;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(0, 212, 255, 0.15);
+  --accent-cyan: #00d4ff;
+  --accent-purple: #7c6af7;
+  --text-primary: #e2e8f0;
+  --text-secondary: rgba(255, 255, 255, 0.5);
+  --text-muted: rgba(255, 255, 255, 0.25);
+
+  --bubble-user-bg: rgba(0, 212, 255, 0.07);
+  --bubble-user-border: rgba(0, 212, 255, 0.15);
+  --bubble-user-text: rgba(255, 255, 255, 0.9);
+  --bubble-ai-bg: rgba(255, 255, 255, 0.03);
+  --bubble-ai-border: rgba(255, 255, 255, 0.07);
+  --bubble-ai-text: rgba(255, 255, 255, 0.85);
+  --bubble-ai-border-streaming: rgba(0, 212, 255, 0.2);
+
+  --input-bg: rgba(255, 255, 255, 0.03);
+  --input-border: rgba(255, 255, 255, 0.09);
+  --input-focus-border: rgba(0, 212, 255, 0.3);
+
+  --bar-bg: rgba(13, 13, 26, 0.6);
+
+  --sidebar-item-hover: rgba(255, 255, 255, 0.04);
+  --sidebar-item-active-bg: rgba(0, 212, 255, 0.07);
+  --sidebar-item-active-border: rgba(0, 212, 255, 0.15);
+
+  --model-selector-bg: rgba(0, 212, 255, 0.05);
+  --model-selector-border: rgba(0, 212, 255, 0.15);
+
+  --new-chat-bg: rgba(0, 212, 255, 0.06);
+  --new-chat-border: rgba(0, 212, 255, 0.22);
+  --new-chat-hover-bg: rgba(0, 212, 255, 0.12);
+  --new-chat-hover-border: rgba(0, 212, 255, 0.45);
+
+  --dropdown-bg: #13131f;
+  --dropdown-border: rgba(0, 212, 255, 0.2);
+  --dropdown-item-hover: rgba(255, 255, 255, 0.04);
+  --dropdown-item-active: rgba(0, 212, 255, 0.1);
+  --dropdown-shadow: 0 8px 32px rgba(0,0,0,0.7);
+
+  --modal-bg: #13131f;
+  --modal-border: rgba(0, 212, 255, 0.2);
+  --modal-shadow: 0 24px 64px rgba(0,0,0,0.8);
+  --modal-input-bg: rgba(255, 255, 255, 0.04);
+  --modal-input-border: rgba(255, 255, 255, 0.1);
+  --modal-input-focus-border: rgba(0, 212, 255, 0.4);
+  --modal-sub-text: rgba(255, 255, 255, 0.3);
+  --modal-btn-ghost-bg: rgba(255, 255, 255, 0.05);
+  --modal-btn-ghost-border: rgba(255, 255, 255, 0.1);
+  --modal-btn-ghost-text: rgba(255, 255, 255, 0.5);
+
+  --settings-item-bg: rgba(255, 255, 255, 0.02);
+  --settings-item-border: rgba(255, 255, 255, 0.06);
+  --settings-textarea-bg: rgba(255, 255, 255, 0.02);
+  --settings-textarea-border: rgba(255, 255, 255, 0.08);
+
+  --sysprompt-bg: rgba(255, 255, 255, 0.02);
+  --sysprompt-border: rgba(255, 255, 255, 0.07);
+  --sysprompt-text: rgba(255, 255, 255, 0.5);
+  --sysprompt-label: rgba(255, 255, 255, 0.22);
+
+  --badge-bg: rgba(0, 212, 255, 0.06);
+  --badge-border: rgba(0, 212, 255, 0.15);
+  --badge-text: rgba(0, 212, 255, 0.8);
+
+  --token-badge-bg: rgba(255, 255, 255, 0.03);
+  --token-badge-border: rgba(255, 255, 255, 0.07);
+  --token-badge-text: rgba(255, 255, 255, 0.25);
+
+  --avatar-user-bg: rgba(0, 212, 255, 0.1);
+  --avatar-user-border: rgba(0, 212, 255, 0.2);
+  --avatar-user-text: #00d4ff;
+  --avatar-ai-bg: rgba(124, 106, 247, 0.1);
+  --avatar-ai-border: rgba(124, 106, 247, 0.2);
+  --avatar-ai-text: #a78bfa;
+
+  --code-bg: rgba(0, 212, 255, 0.08);
+  --code-border: rgba(0, 212, 255, 0.12);
+  --code-text: #00d4ff;
+
+  --welcome-icon-bg: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(124,106,247,0.08));
+  --welcome-icon-border: rgba(0, 212, 255, 0.18);
+  --welcome-text: rgba(255, 255, 255, 0.28);
+
+  --scrollbar-thumb: rgba(0, 212, 255, 0.15);
+  --scrollbar-thumb-hover: rgba(0, 212, 255, 0.3);
+
+  --stop-btn-bg: rgba(255, 80, 80, 0.15);
+  --stop-btn-border: rgba(255, 80, 80, 0.3);
+
+  --footer-btn-text: rgba(255, 255, 255, 0.22);
+  --footer-btn-active-text: rgba(0, 212, 255, 0.7);
+  --footer-btn-active-bg: rgba(0, 212, 255, 0.07);
+
+  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,212,255,0.25), transparent);
+
+  --tab-inactive: rgba(255, 255, 255, 0.3);
+  --tab-border-bottom: rgba(255, 255, 255, 0.05);
+
+  --logo-sub-text: rgba(255, 255, 255, 0.25);
+  --group-label-text: rgba(255, 255, 255, 0.22);
+  --section-divider: rgba(255, 255, 255, 0.05);
+  --hint-text: rgba(255, 255, 255, 0.15);
+
+  --status-unset-bg: rgba(255, 255, 255, 0.04);
+  --status-unset-text: rgba(255, 255, 255, 0.25);
+  --status-unset-border: rgba(255, 255, 255, 0.08);
+
+  --empty-text: rgba(255, 255, 255, 0.2);
+  --scanline-color: rgba(0, 212, 255, 0.05);
+
+  --header-title-color: rgba(255, 255, 255, 0.6);
+  --msg-bold-color: rgba(255, 255, 255, 0.95);
+  --msg-meta-color: rgba(255, 255, 255, 0.2);
+  --list-bullet-color: #00d4ff;
+  --welcome-dot-color: rgba(255, 255, 255, 0.7);
+
+  --model-option-name-active: #e2e8f0;
+  --model-option-name-inactive: rgba(255, 255, 255, 0.7);
+  --model-provider-text: rgba(255, 255, 255, 0.3);
+  --model-check-color: #00d4ff;
+  --model-ctx-text: rgba(255, 255, 255, 0.3);
+
+  --overlay-bg: rgba(0, 0, 0, 0.7);
+}
+
+/* =============================================
+   浅色主题
+   ============================================= */
+.light {
+  --bg-base: #f0f2f7;
+  --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
+  --border-subtle: rgba(0, 0, 0, 0.07);
+  --border-accent: rgba(0, 150, 200, 0.25);
+  --accent-cyan: #0096c7;
+  --accent-purple: #6c57e8;
+  --text-primary: #1a1a2e;
+  --text-secondary: rgba(0, 0, 0, 0.55);
+  --text-muted: rgba(0, 0, 0, 0.35);
+
+  --bubble-user-bg: rgba(0, 150, 199, 0.08);
+  --bubble-user-border: rgba(0, 150, 199, 0.2);
+  --bubble-user-text: #1a1a2e;
+  --bubble-ai-bg: #ffffff;
+  --bubble-ai-border: rgba(0, 0, 0, 0.08);
+  --bubble-ai-text: #2d2d44;
+  --bubble-ai-border-streaming: rgba(0, 150, 199, 0.25);
+
+  --input-bg: #ffffff;
+  --input-border: rgba(0, 0, 0, 0.1);
+  --input-focus-border: rgba(0, 150, 199, 0.45);
+
+  --bar-bg: rgba(255, 255, 255, 0.85);
+
+  --sidebar-item-hover: rgba(0, 0, 0, 0.04);
+  --sidebar-item-active-bg: rgba(0, 150, 199, 0.08);
+  --sidebar-item-active-border: rgba(0, 150, 199, 0.2);
+
+  --model-selector-bg: rgba(0, 150, 199, 0.06);
+  --model-selector-border: rgba(0, 150, 199, 0.2);
+
+  --new-chat-bg: rgba(0, 150, 199, 0.07);
+  --new-chat-border: rgba(0, 150, 199, 0.28);
+  --new-chat-hover-bg: rgba(0, 150, 199, 0.14);
+  --new-chat-hover-border: rgba(0, 150, 199, 0.5);
+
+  --dropdown-bg: #ffffff;
+  --dropdown-border: rgba(0, 150, 199, 0.2);
+  --dropdown-item-hover: rgba(0, 0, 0, 0.04);
+  --dropdown-item-active: rgba(0, 150, 199, 0.09);
+  --dropdown-shadow: 0 8px 32px rgba(0,0,0,0.15);
+
+  --modal-bg: #ffffff;
+  --modal-border: rgba(0, 150, 199, 0.25);
+  --modal-shadow: 0 24px 64px rgba(0,0,0,0.2);
+  --modal-input-bg: rgba(0, 0, 0, 0.03);
+  --modal-input-border: rgba(0, 0, 0, 0.1);
+  --modal-input-focus-border: rgba(0, 150, 199, 0.4);
+  --modal-sub-text: rgba(0, 0, 0, 0.4);
+  --modal-btn-ghost-bg: rgba(0, 0, 0, 0.04);
+  --modal-btn-ghost-border: rgba(0, 0, 0, 0.1);
+  --modal-btn-ghost-text: rgba(0, 0, 0, 0.5);
+
+  --settings-item-bg: rgba(0, 0, 0, 0.02);
+  --settings-item-border: rgba(0, 0, 0, 0.07);
+  --settings-textarea-bg: rgba(0, 0, 0, 0.02);
+  --settings-textarea-border: rgba(0, 0, 0, 0.08);
+
+  --sysprompt-bg: rgba(0, 0, 0, 0.02);
+  --sysprompt-border: rgba(0, 0, 0, 0.07);
+  --sysprompt-text: rgba(0, 0, 0, 0.45);
+  --sysprompt-label: rgba(0, 0, 0, 0.3);
+
+  --badge-bg: rgba(0, 150, 199, 0.08);
+  --badge-border: rgba(0, 150, 199, 0.2);
+  --badge-text: #0096c7;
+
+  --token-badge-bg: rgba(0, 0, 0, 0.04);
+  --token-badge-border: rgba(0, 0, 0, 0.08);
+  --token-badge-text: rgba(0, 0, 0, 0.35);
+
+  --avatar-user-bg: rgba(0, 150, 199, 0.1);
+  --avatar-user-border: rgba(0, 150, 199, 0.25);
+  --avatar-user-text: #0096c7;
+  --avatar-ai-bg: rgba(108, 87, 232, 0.1);
+  --avatar-ai-border: rgba(108, 87, 232, 0.2);
+  --avatar-ai-text: #6c57e8;
+
+  --code-bg: rgba(0, 150, 199, 0.07);
+  --code-border: rgba(0, 150, 199, 0.15);
+  --code-text: #0076a3;
+
+  --welcome-icon-bg: linear-gradient(135deg, rgba(0,150,199,0.1), rgba(108,87,232,0.07));
+  --welcome-icon-border: rgba(0, 150, 199, 0.2);
+  --welcome-text: rgba(0, 0, 0, 0.35);
+
+  --scrollbar-thumb: rgba(0, 150, 199, 0.2);
+  --scrollbar-thumb-hover: rgba(0, 150, 199, 0.4);
+
+  --stop-btn-bg: rgba(220, 50, 50, 0.08);
+  --stop-btn-border: rgba(220, 50, 50, 0.25);
+
+  --footer-btn-text: rgba(0, 0, 0, 0.3);
+  --footer-btn-active-text: #0096c7;
+  --footer-btn-active-bg: rgba(0, 150, 199, 0.08);
+
+  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,150,199,0.15), transparent);
+
+  --tab-inactive: rgba(0, 0, 0, 0.35);
+  --tab-border-bottom: rgba(0, 0, 0, 0.06);
+
+  --logo-sub-text: rgba(0, 0, 0, 0.3);
+  --group-label-text: rgba(0, 0, 0, 0.3);
+  --section-divider: rgba(0, 0, 0, 0.06);
+  --hint-text: rgba(0, 0, 0, 0.25);
+
+  --status-unset-bg: rgba(0, 0, 0, 0.04);
+  --status-unset-text: rgba(0, 0, 0, 0.3);
+  --status-unset-border: rgba(0, 0, 0, 0.08);
+
+  --empty-text: rgba(0, 0, 0, 0.25);
+  --scanline-color: rgba(0, 150, 199, 0.04);
+
+  --header-title-color: rgba(0, 0, 0, 0.5);
+  --msg-bold-color: rgba(0, 0, 0, 0.9);
+  --msg-meta-color: rgba(0, 0, 0, 0.3);
+  --list-bullet-color: #0096c7;
+  --welcome-dot-color: rgba(0, 0, 0, 0.6);
+
+  --model-option-name-active: #1a1a2e;
+  --model-option-name-inactive: rgba(0, 0, 0, 0.6);
+  --model-provider-text: rgba(0, 0, 0, 0.35);
+  --model-check-color: #0096c7;
+  --model-ctx-text: rgba(0, 0, 0, 0.35);
+
+  --overlay-bg: rgba(0, 0, 0, 0.4);
+}
