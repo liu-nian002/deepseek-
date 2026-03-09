@@ -22,6 +22,8 @@ interface SidebarProps {
   onOpenKeyModal: () => void;
   onBackup: () => void;
   onRestoreBackup: () => void;
+  chatFontSize: string;
+  onChatFontSizeChange: (v: string) => void;
 }
 
 type Tab = "chats" | "settings";
@@ -45,6 +47,8 @@ export default function Sidebar({
   onOpenKeyModal,
   onBackup,
   onRestoreBackup,
+  chatFontSize,
+  onChatFontSizeChange,
 }: SidebarProps) {
   const supabase = createClient();
   const [tab, setTab] = useState<Tab>("chats");
@@ -478,10 +482,42 @@ export default function Sidebar({
               </p>
             </div>
 
-            {/* 字体大小 */}
+            {/* 消息字体大小 */}
             <div style={{ marginBottom: 20 }}>
-              <SectionLabel>字体大小</SectionLabel>
-              <FontSizeControl />
+              <SectionLabel>消息字体大小</SectionLabel>
+              <div style={{ display: "flex", gap: 4, width: "100%" }}>
+                {([
+                  { label: "小",   value: "0.875rem" },
+                  { label: "默认", value: "1rem"     },
+                  { label: "中",   value: "1.125rem" },
+                  { label: "大",   value: "1.25rem"  },
+                  { label: "超大", value: "1.5rem"   },
+                ] as const).map((s) => {
+                  const active = chatFontSize === s.value;
+                  return (
+                    <button
+                      key={s.value}
+                      onClick={() => onChatFontSizeChange(s.value)}
+                      style={{
+                        flex: 1,
+                        padding: "6px 0",
+                        background: active ? "rgba(0,212,255,0.12)" : "var(--settings-item-bg)",
+                        border: active ? "1px solid var(--accent-cyan)" : "1px solid var(--settings-item-border)",
+                        borderRadius: 6,
+                        color: active ? "var(--accent-cyan)" : "var(--text-secondary)",
+                        fontSize: 11,
+                        fontWeight: active ? 700 : 500,
+                        cursor: "pointer",
+                        fontFamily: "var(--font-sans)",
+                        transition: "all 0.15s",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* System Prompt */}

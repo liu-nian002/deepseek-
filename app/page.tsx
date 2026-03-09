@@ -9,6 +9,7 @@ import ApiKeyModal from "@/components/ApiKeyModal";
 import { getModelConfig, DEFAULT_MODEL_ID } from "@/lib/models";
 import { generateId, createConversation, deriveTitle } from "@/lib/utils";
 import { createClient } from "@/lib/supabaseClient";
+import { useChatFontSize } from "@/lib/useChatFontSize";
 import {
   loadChats,
   upsertChat,
@@ -36,6 +37,7 @@ const ACCEPTED_FILE_TYPES =
 
 export default function HomePage() {
   const supabase = createClient();
+  const { fontSize: chatFontSize, setFontSize: setChatFontSize } = useChatFontSize();
   const [user, setUser] = useState<{ email: string } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -554,6 +556,7 @@ export default function HomePage() {
               key={msg.id}
               message={msg}
               isStreaming={msg.id === streamingMsgId}
+              chatFontSize={chatFontSize}
             />
           ))}
           <div ref={messagesEndRef} />

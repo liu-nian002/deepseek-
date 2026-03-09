@@ -8,6 +8,7 @@ import type { ChatMessage } from "@/lib/types";
 interface MessageBubbleProps {
   message: ChatMessage;
   isStreaming?: boolean;
+  chatFontSize?: string;
 }
 
 function renderContent(content: string) {
@@ -136,7 +137,7 @@ function AttachmentPreview({ fileText }: { fileText: string }) {
   );
 }
 
-export default function MessageBubble({ message, isStreaming }: MessageBubbleProps) {
+export default function MessageBubble({ message, isStreaming, chatFontSize }: MessageBubbleProps) {
   const isUser = message.role === "user";
   const modelConfig = message.modelId ? getModelConfig(message.modelId) : null;
 
@@ -184,7 +185,7 @@ export default function MessageBubble({ message, isStreaming }: MessageBubblePro
             padding: "11px 15px",
             borderRadius: 12,
             lineHeight: 1.65,
-            fontSize: 13.5,
+            fontSize: chatFontSize ?? "0.875rem",
             background: isUser ? "var(--bubble-user-bg)" : "var(--bubble-ai-bg)",
             border: `1px solid ${isUser ? "var(--bubble-user-border)" : isStreaming ? "var(--bubble-ai-border-streaming)" : "var(--bubble-ai-border)"}`,
             borderTopRightRadius: isUser ? 4 : 12,
