@@ -3,203 +3,204 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────
-   深色主题（默认，兼容现有设计）
+   深色主题 dark：深蓝灰黑背景 + 白字
 ───────────────────────────────────────────── */
 :root,
 .dark {
-  --bg-base: #080810;
-  --bg-sidebar: #0d0d1a;
-  --bg-surface: #13131f;
-  --bar-bg: rgba(8, 8, 16, 0.85);
+  --bg-base: #0f0f17;
+  --bg-sidebar: #16161f;
+  --bg-surface: #1c1c28;
+  --bar-bg: rgba(15, 15, 23, 0.88);
 
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-accent: rgba(0, 212, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-accent: rgba(0, 212, 255, 0.18);
 
   --accent-cyan: #00d4ff;
   --accent-purple: #7c6af7;
 
-  --text-primary: #e2e8f0;
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-muted: rgba(255, 255, 255, 0.25);
-  --hint-text: rgba(255, 255, 255, 0.22);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.28);
+  --hint-text: rgba(255, 255, 255, 0.24);
 
   --font-mono: 'JetBrains Mono', monospace;
   --font-sans: 'Syne', sans-serif;
 
   /* Sidebar */
-  --logo-sub-text: rgba(255, 255, 255, 0.25);
-  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,212,255,0.25), transparent);
-  --tab-border-bottom: rgba(255, 255, 255, 0.05);
-  --tab-inactive: rgba(255, 255, 255, 0.3);
-  --new-chat-bg: rgba(0, 212, 255, 0.06);
-  --new-chat-border: rgba(0, 212, 255, 0.22);
-  --new-chat-hover-bg: rgba(0, 212, 255, 0.12);
-  --new-chat-hover-border: rgba(0, 212, 255, 0.45);
-  --group-label-text: rgba(255, 255, 255, 0.22);
-  --empty-text: rgba(255, 255, 255, 0.2);
-  --sidebar-item-hover: rgba(255, 255, 255, 0.04);
-  --sidebar-item-active-bg: rgba(0, 212, 255, 0.07);
-  --sidebar-item-active-border: rgba(0, 212, 255, 0.15);
-  --sidebar-item-active-text: #e2e8f0;
-  --sidebar-item-text: rgba(255, 255, 255, 0.7);
-  --section-divider: rgba(255, 255, 255, 0.05);
-  --settings-item-bg: rgba(255, 255, 255, 0.02);
-  --settings-item-border: rgba(255, 255, 255, 0.06);
-  --settings-textarea-bg: rgba(255, 255, 255, 0.02);
-  --settings-textarea-border: rgba(255, 255, 255, 0.08);
+  --logo-sub-text: rgba(255, 255, 255, 0.28);
+  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,212,255,0.22), transparent);
+  --tab-border-bottom: rgba(255, 255, 255, 0.06);
+  --tab-inactive: rgba(255, 255, 255, 0.32);
+  --new-chat-bg: rgba(0, 212, 255, 0.07);
+  --new-chat-border: rgba(0, 212, 255, 0.24);
+  --new-chat-hover-bg: rgba(0, 212, 255, 0.13);
+  --new-chat-hover-border: rgba(0, 212, 255, 0.48);
+  --group-label-text: rgba(255, 255, 255, 0.24);
+  --empty-text: rgba(255, 255, 255, 0.22);
+  --sidebar-item-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-item-active-bg: rgba(0, 212, 255, 0.09);
+  --sidebar-item-active-border: rgba(0, 212, 255, 0.18);
+  --sidebar-item-active-text: #ffffff;
+  --sidebar-item-text: rgba(255, 255, 255, 0.72);
+  --section-divider: rgba(255, 255, 255, 0.06);
+  --settings-item-bg: rgba(255, 255, 255, 0.03);
+  --settings-item-border: rgba(255, 255, 255, 0.07);
+  --settings-textarea-bg: rgba(255, 255, 255, 0.03);
+  --settings-textarea-border: rgba(255, 255, 255, 0.09);
   --status-unset-bg: rgba(255, 255, 255, 0.04);
-  --status-unset-text: rgba(255, 255, 255, 0.25);
-  --status-unset-border: rgba(255, 255, 255, 0.08);
+  --status-unset-text: rgba(255, 255, 255, 0.28);
+  --status-unset-border: rgba(255, 255, 255, 0.09);
 
   /* Header */
-  --header-title-color: rgba(255, 255, 255, 0.9);
-  --badge-bg: rgba(255, 255, 255, 0.04);
-  --badge-border: rgba(255, 255, 255, 0.08);
-  --badge-text: rgba(255, 255, 255, 0.5);
-  --token-badge-bg: rgba(0, 212, 255, 0.06);
-  --token-badge-border: rgba(0, 212, 255, 0.15);
-  --token-badge-text: rgba(0, 212, 255, 0.7);
+  --header-title-color: rgba(255, 255, 255, 0.94);
+  --badge-bg: rgba(255, 255, 255, 0.05);
+  --badge-border: rgba(255, 255, 255, 0.09);
+  --badge-text: rgba(255, 255, 255, 0.52);
+  --token-badge-bg: rgba(0, 212, 255, 0.07);
+  --token-badge-border: rgba(0, 212, 255, 0.18);
+  --token-badge-text: rgba(0, 212, 255, 0.75);
 
   /* Messages */
-  --bubble-user-bg: rgba(0, 212, 255, 0.08);
-  --bubble-user-border: rgba(0, 212, 255, 0.15);
-  --bubble-user-text: #e2e8f0;
-  --bubble-ai-bg: rgba(255, 255, 255, 0.03);
-  --bubble-ai-border: rgba(255, 255, 255, 0.06);
-  --bubble-ai-border-streaming: rgba(0, 212, 255, 0.2);
-  --bubble-ai-text: rgba(255, 255, 255, 0.85);
-  --avatar-user-bg: rgba(0, 212, 255, 0.12);
-  --avatar-user-border: rgba(0, 212, 255, 0.2);
+  --bubble-user-bg: rgba(0, 212, 255, 0.09);
+  --bubble-user-border: rgba(0, 212, 255, 0.18);
+  --bubble-user-text: #ffffff;
+  --bubble-ai-bg: rgba(255, 255, 255, 0.04);
+  --bubble-ai-border: rgba(255, 255, 255, 0.07);
+  --bubble-ai-border-streaming: rgba(0, 212, 255, 0.22);
+  --bubble-ai-text: rgba(255, 255, 255, 0.88);
+  --avatar-user-bg: rgba(0, 212, 255, 0.13);
+  --avatar-user-border: rgba(0, 212, 255, 0.22);
   --avatar-user-text: #00d4ff;
-  --avatar-ai-bg: rgba(124, 106, 247, 0.12);
-  --avatar-ai-border: rgba(124, 106, 247, 0.2);
+  --avatar-ai-bg: rgba(124, 106, 247, 0.13);
+  --avatar-ai-border: rgba(124, 106, 247, 0.22);
   --avatar-ai-text: #7c6af7;
-  --msg-meta-color: rgba(255, 255, 255, 0.22);
-  --msg-bold-color: #e2e8f0;
+  --msg-meta-color: rgba(255, 255, 255, 0.24);
+  --msg-bold-color: #ffffff;
   --list-bullet-color: #00d4ff;
-  --code-bg: rgba(0, 0, 0, 0.3);
-  --code-border: rgba(255, 255, 255, 0.08);
+  --code-bg: rgba(0, 0, 0, 0.32);
+  --code-border: rgba(255, 255, 255, 0.09);
   --code-text: #00d4ff;
 
   /* Input */
-  --input-bg: rgba(255, 255, 255, 0.03);
-  --input-border: rgba(255, 255, 255, 0.08);
-  --input-focus-border: rgba(0, 212, 255, 0.25);
-  --sysprompt-bg: rgba(0, 212, 255, 0.04);
-  --sysprompt-border: rgba(0, 212, 255, 0.12);
-  --sysprompt-label: rgba(0, 212, 255, 0.6);
-  --sysprompt-text: rgba(255, 255, 255, 0.7);
-  --stop-btn-bg: rgba(255, 255, 255, 0.05);
-  --stop-btn-border: rgba(255, 255, 255, 0.1);
-  --footer-btn-text: rgba(255, 255, 255, 0.3);
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-border: rgba(255, 255, 255, 0.09);
+  --input-focus-border: rgba(0, 212, 255, 0.28);
+  --sysprompt-bg: rgba(0, 212, 255, 0.05);
+  --sysprompt-border: rgba(0, 212, 255, 0.14);
+  --sysprompt-label: rgba(0, 212, 255, 0.65);
+  --sysprompt-text: rgba(255, 255, 255, 0.72);
+  --stop-btn-bg: rgba(255, 255, 255, 0.06);
+  --stop-btn-border: rgba(255, 255, 255, 0.11);
+  --footer-btn-text: rgba(255, 255, 255, 0.32);
   --footer-btn-active-text: #00d4ff;
-  --footer-btn-active-bg: rgba(0, 212, 255, 0.08);
+  --footer-btn-active-bg: rgba(0, 212, 255, 0.09);
 
   /* Welcome */
-  --welcome-icon-bg: rgba(0, 212, 255, 0.06);
-  --welcome-icon-border: rgba(0, 212, 255, 0.12);
-  --welcome-text: rgba(255, 255, 255, 0.35);
+  --welcome-icon-bg: rgba(0, 212, 255, 0.07);
+  --welcome-icon-border: rgba(0, 212, 255, 0.14);
+  --welcome-text: rgba(255, 255, 255, 0.38);
 
   /* Scanline */
   --scanline-color: rgba(0, 212, 255, 0.03);
 }
 
 /* ─────────────────────────────────────────────
-   浅色主题（黑字浅底）
+   浅色主题 light：中深冷蓝背景 + 白字
+   bg-base #2a2a3f，比 dark 浅一档但仍足够深
 ───────────────────────────────────────────── */
 .light {
-  --bg-base: #f0f2f7;
-  --bg-sidebar: #ffffff;
-  --bg-surface: #ffffff;
-  --bar-bg: rgba(240, 242, 247, 0.92);
+  --bg-base: #2a2a3f;
+  --bg-sidebar: #323248;
+  --bg-surface: #363650;
+  --bar-bg: rgba(42, 42, 63, 0.90);
 
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-accent: rgba(0, 150, 199, 0.2);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-accent: rgba(0, 200, 255, 0.22);
 
-  --accent-cyan: #0096c7;
-  --accent-purple: #6c57e8;
+  --accent-cyan: #00c8f0;
+  --accent-purple: #9b8aff;
 
-  --text-primary: #1a1a2e;
-  --text-secondary: rgba(0, 0, 0, 0.65);
-  --text-muted: rgba(0, 0, 0, 0.35);
-  --hint-text: rgba(0, 0, 0, 0.35);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.75);
+  --text-muted: rgba(255, 255, 255, 0.38);
+  --hint-text: rgba(255, 255, 255, 0.32);
 
   /* Sidebar */
-  --logo-sub-text: rgba(0, 0, 0, 0.35);
-  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,150,199,0.15), transparent);
-  --tab-border-bottom: rgba(0, 0, 0, 0.07);
-  --tab-inactive: rgba(0, 0, 0, 0.35);
-  --new-chat-bg: rgba(0, 150, 199, 0.06);
-  --new-chat-border: rgba(0, 150, 199, 0.25);
-  --new-chat-hover-bg: rgba(0, 150, 199, 0.12);
-  --new-chat-hover-border: rgba(0, 150, 199, 0.5);
-  --group-label-text: rgba(0, 0, 0, 0.35);
-  --empty-text: rgba(0, 0, 0, 0.3);
-  --sidebar-item-hover: rgba(0, 0, 0, 0.04);
-  --sidebar-item-active-bg: rgba(0, 150, 199, 0.08);
-  --sidebar-item-active-border: rgba(0, 150, 199, 0.2);
-  --sidebar-item-active-text: #1a1a2e;
-  --sidebar-item-text: rgba(0, 0, 0, 0.65);
-  --section-divider: rgba(0, 0, 0, 0.07);
-  --settings-item-bg: rgba(0, 0, 0, 0.03);
-  --settings-item-border: rgba(0, 0, 0, 0.08);
-  --settings-textarea-bg: rgba(0, 0, 0, 0.02);
-  --settings-textarea-border: rgba(0, 0, 0, 0.1);
-  --status-unset-bg: rgba(0, 0, 0, 0.04);
-  --status-unset-text: rgba(0, 0, 0, 0.35);
-  --status-unset-border: rgba(0, 0, 0, 0.08);
+  --logo-sub-text: rgba(255, 255, 255, 0.35);
+  --sidebar-glow: linear-gradient(to bottom, transparent, rgba(0,200,255,0.18), transparent);
+  --tab-border-bottom: rgba(255, 255, 255, 0.08);
+  --tab-inactive: rgba(255, 255, 255, 0.38);
+  --new-chat-bg: rgba(0, 200, 255, 0.08);
+  --new-chat-border: rgba(0, 200, 255, 0.28);
+  --new-chat-hover-bg: rgba(0, 200, 255, 0.15);
+  --new-chat-hover-border: rgba(0, 200, 255, 0.52);
+  --group-label-text: rgba(255, 255, 255, 0.32);
+  --empty-text: rgba(255, 255, 255, 0.28);
+  --sidebar-item-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-item-active-bg: rgba(0, 200, 255, 0.11);
+  --sidebar-item-active-border: rgba(0, 200, 255, 0.22);
+  --sidebar-item-active-text: #ffffff;
+  --sidebar-item-text: rgba(255, 255, 255, 0.75);
+  --section-divider: rgba(255, 255, 255, 0.08);
+  --settings-item-bg: rgba(255, 255, 255, 0.05);
+  --settings-item-border: rgba(255, 255, 255, 0.09);
+  --settings-textarea-bg: rgba(255, 255, 255, 0.04);
+  --settings-textarea-border: rgba(255, 255, 255, 0.11);
+  --status-unset-bg: rgba(255, 255, 255, 0.05);
+  --status-unset-text: rgba(255, 255, 255, 0.35);
+  --status-unset-border: rgba(255, 255, 255, 0.10);
 
   /* Header */
-  --header-title-color: rgba(0, 0, 0, 0.85);
-  --badge-bg: rgba(0, 0, 0, 0.04);
-  --badge-border: rgba(0, 0, 0, 0.08);
-  --badge-text: rgba(0, 0, 0, 0.5);
-  --token-badge-bg: rgba(0, 150, 199, 0.07);
-  --token-badge-border: rgba(0, 150, 199, 0.2);
-  --token-badge-text: rgba(0, 120, 170, 0.9);
+  --header-title-color: rgba(255, 255, 255, 0.96);
+  --badge-bg: rgba(255, 255, 255, 0.07);
+  --badge-border: rgba(255, 255, 255, 0.11);
+  --badge-text: rgba(255, 255, 255, 0.55);
+  --token-badge-bg: rgba(0, 200, 255, 0.09);
+  --token-badge-border: rgba(0, 200, 255, 0.22);
+  --token-badge-text: rgba(0, 200, 255, 0.85);
 
   /* Messages */
-  --bubble-user-bg: rgba(0, 150, 199, 0.08);
-  --bubble-user-border: rgba(0, 150, 199, 0.18);
-  --bubble-user-text: #1a1a2e;
-  --bubble-ai-bg: rgba(0, 0, 0, 0.02);
-  --bubble-ai-border: rgba(0, 0, 0, 0.08);
-  --bubble-ai-border-streaming: rgba(0, 150, 199, 0.25);
-  --bubble-ai-text: rgba(0, 0, 0, 0.8);
-  --avatar-user-bg: rgba(0, 150, 199, 0.1);
-  --avatar-user-border: rgba(0, 150, 199, 0.25);
-  --avatar-user-text: #0096c7;
-  --avatar-ai-bg: rgba(108, 87, 232, 0.1);
-  --avatar-ai-border: rgba(108, 87, 232, 0.2);
-  --avatar-ai-text: #6c57e8;
-  --msg-meta-color: rgba(0, 0, 0, 0.35);
-  --msg-bold-color: #1a1a2e;
-  --list-bullet-color: #0096c7;
-  --code-bg: rgba(0, 0, 0, 0.05);
-  --code-border: rgba(0, 0, 0, 0.1);
-  --code-text: #0096c7;
+  --bubble-user-bg: rgba(0, 200, 255, 0.11);
+  --bubble-user-border: rgba(0, 200, 255, 0.22);
+  --bubble-user-text: #ffffff;
+  --bubble-ai-bg: rgba(255, 255, 255, 0.06);
+  --bubble-ai-border: rgba(255, 255, 255, 0.09);
+  --bubble-ai-border-streaming: rgba(0, 200, 255, 0.26);
+  --bubble-ai-text: rgba(255, 255, 255, 0.90);
+  --avatar-user-bg: rgba(0, 200, 255, 0.15);
+  --avatar-user-border: rgba(0, 200, 255, 0.26);
+  --avatar-user-text: #00c8f0;
+  --avatar-ai-bg: rgba(155, 138, 255, 0.15);
+  --avatar-ai-border: rgba(155, 138, 255, 0.26);
+  --avatar-ai-text: #9b8aff;
+  --msg-meta-color: rgba(255, 255, 255, 0.32);
+  --msg-bold-color: #ffffff;
+  --list-bullet-color: #00c8f0;
+  --code-bg: rgba(0, 0, 0, 0.22);
+  --code-border: rgba(255, 255, 255, 0.11);
+  --code-text: #00c8f0;
 
   /* Input */
-  --input-bg: rgba(255, 255, 255, 0.9);
-  --input-border: rgba(0, 0, 0, 0.1);
-  --input-focus-border: rgba(0, 150, 199, 0.35);
-  --sysprompt-bg: rgba(0, 150, 199, 0.04);
-  --sysprompt-border: rgba(0, 150, 199, 0.15);
-  --sysprompt-label: rgba(0, 120, 170, 0.7);
-  --sysprompt-text: rgba(0, 0, 0, 0.65);
-  --stop-btn-bg: rgba(0, 0, 0, 0.04);
-  --stop-btn-border: rgba(0, 0, 0, 0.1);
-  --footer-btn-text: rgba(0, 0, 0, 0.35);
-  --footer-btn-active-text: #0096c7;
-  --footer-btn-active-bg: rgba(0, 150, 199, 0.08);
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --input-border: rgba(255, 255, 255, 0.11);
+  --input-focus-border: rgba(0, 200, 255, 0.35);
+  --sysprompt-bg: rgba(0, 200, 255, 0.06);
+  --sysprompt-border: rgba(0, 200, 255, 0.18);
+  --sysprompt-label: rgba(0, 200, 255, 0.75);
+  --sysprompt-text: rgba(255, 255, 255, 0.75);
+  --stop-btn-bg: rgba(255, 255, 255, 0.07);
+  --stop-btn-border: rgba(255, 255, 255, 0.13);
+  --footer-btn-text: rgba(255, 255, 255, 0.38);
+  --footer-btn-active-text: #00c8f0;
+  --footer-btn-active-bg: rgba(0, 200, 255, 0.11);
 
   /* Welcome */
-  --welcome-icon-bg: rgba(0, 150, 199, 0.07);
-  --welcome-icon-border: rgba(0, 150, 199, 0.15);
-  --welcome-text: rgba(0, 0, 0, 0.4);
+  --welcome-icon-bg: rgba(0, 200, 255, 0.09);
+  --welcome-icon-border: rgba(0, 200, 255, 0.18);
+  --welcome-text: rgba(255, 255, 255, 0.45);
 
   /* Scanline */
-  --scanline-color: rgba(0, 150, 199, 0.02);
+  --scanline-color: rgba(0, 200, 255, 0.025);
 }
 
 /* ─────────────────────────────────────────────
@@ -218,7 +219,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* ─────────────────────────────────────────────
@@ -227,25 +228,23 @@ body {
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 212, 255, 0.15);
+  background: rgba(0, 212, 255, 0.18);
   border-radius: 2px;
 }
-.light ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-}
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.3); }
-.light ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.25); }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.35); }
+.light ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+.light ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.30); }
 
 /* ─────────────────────────────────────────────
    选中文字
 ───────────────────────────────────────────── */
 ::selection {
-  background: rgba(0, 212, 255, 0.2);
-  color: #e2e8f0;
+  background: rgba(0, 212, 255, 0.22);
+  color: #ffffff;
 }
 .light ::selection {
-  background: rgba(0, 150, 199, 0.15);
-  color: #1a1a2e;
+  background: rgba(0, 200, 255, 0.28);
+  color: #ffffff;
 }
 
 /* ─────────────────────────────────────────────
