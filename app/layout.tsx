@@ -24,6 +24,8 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
+        {/* 字号初始化：同步执行避免闪烁 */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var s=localStorage.getItem('polychat_font_size');if(s)document.documentElement.style.fontSize=s;})();` }} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           {children}
           <Toaster

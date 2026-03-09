@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabaseClient";
 import ModelSelector from "./ModelSelector";
+import FontSizeControl from "./FontSizeControl";
 import ThemeToggle from "./ThemeToggle";
 import type { Conversation, UserApiKeys } from "@/lib/types";
 import { groupConversationsByDate } from "@/lib/utils";
@@ -475,6 +476,12 @@ export default function Sidebar({
               >
                 密钥仅本次会话有效，不持久化存储
               </p>
+            </div>
+
+            {/* 字体大小 */}
+            <div style={{ marginBottom: 20 }}>
+              <SectionLabel>字体大小</SectionLabel>
+              <FontSizeControl />
             </div>
 
             {/* System Prompt */}
