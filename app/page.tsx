@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import { Paperclip, X } from "lucide-react";
+import { Paperclip, X, Menu } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import MessageBubble from "@/components/MessageBubble";
 import ApiKeyModal from "@/components/ApiKeyModal";
@@ -48,6 +48,7 @@ export default function HomePage() {
   const [localSystemPrompt, setLocalSystemPrompt] = useState("");
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // ── 文件上传状态 ──────────────────────────────
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -407,21 +408,32 @@ export default function HomePage() {
         }}
       />
 
-      <Sidebar
-        conversations={conversations}
-        activeId={activeId}
-        selectedModelId={currentModelId}
-        userApiKeys={userApiKeys}
-        systemPrompt={globalSystemPrompt}
-        user={user}
-        onSelectConversation={handleSelectConversation}
-        onNewConversation={handleNewConversation}
-        onModelChange={handleModelChange}
-        onSystemPromptChange={setGlobalSystemPrompt}
-        onOpenKeyModal={() => setShowKeyModal(true)}
-        onBackup={handleBackup}
-        onRestoreBackup={handleRestoreBackup}
-      />
+      {/* 手机端 overlay */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar：电脑端正常显示，手机端 drawer */}
+      <div className={`sidebar-drawer${sidebarOpen ? " open" : ""}`}>
+        <Sidebar
+          conversations={conversations}
+          activeId={activeId}
+          selectedModelId={currentModelId}
+          userApiKeys={userApiKeys}
+          systemPrompt={globalSystemPrompt}
+          user={user}
+          onSelectConversation={(id) => { handleSelectConversation(id); setSidebarOpen(false); }}
+          onNewConversation={() => { handleNewConversation(); setSidebarOpen(false); }}
+          onModelChange={handleModelChange}
+          onSystemPromptChange={setGlobalSystemPrompt}
+          onOpenKeyModal={() => setShowKeyModal(true)}
+          onBackup={handleBackup}
+          onRestoreBackup={handleRestoreBackup}
+        />
+      </div>
 
       <main
         style={{
@@ -445,6 +457,24 @@ export default function HomePage() {
             flexShrink: 0,
           }}
         >
+          {/* 汉堡按钮：仅手机端显示 */}
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="md:hidden"
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--text-secondary)",
+              cursor: "pointer",
+              padding: 4,
+              display: "flex",
+              alignItems: "center",
+              flexShrink: 0,
+            }}
+          >
+            <Menu size={20} />
+          </button>
+
           <div
             style={{
               flex: 1,

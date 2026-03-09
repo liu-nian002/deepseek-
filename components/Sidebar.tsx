@@ -72,7 +72,7 @@ export default function Sidebar({
           width: 1,
           height: "100%",
           background:
-            "linear-gradient(to bottom, transparent, rgba(0,212,255,0.25), transparent)",
+            "var(--sidebar-glow)",
           pointerEvents: "none",
         }}
       />
@@ -81,7 +81,7 @@ export default function Sidebar({
       <div
         style={{
           padding: "20px 16px 16px",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          borderBottom: "1px solid var(--tab-border-bottom)",
         }}
       >
         {/* Logo */}
@@ -140,7 +140,7 @@ export default function Sidebar({
       <div
         style={{
           display: "flex",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          borderBottom: "1px solid var(--tab-border-bottom)",
           padding: "0 8px",
         }}
       >
@@ -153,8 +153,8 @@ export default function Sidebar({
               padding: "10px 0",
               background: "none",
               border: "none",
-              borderBottom: `2px solid ${tab === t ? "#00d4ff" : "transparent"}`,
-              color: tab === t ? "#00d4ff" : "rgba(255,255,255,0.3)",
+              borderBottom: `2px solid ${tab === t ? "var(--accent-cyan)" : "transparent"}`,
+              color: tab === t ? "var(--accent-cyan)" : "var(--tab-inactive)",
               fontSize: 11,
               fontWeight: 600,
               letterSpacing: "0.5px",
@@ -178,10 +178,10 @@ export default function Sidebar({
               style={{
                 width: "100%",
                 padding: "9px 12px",
-                background: "rgba(0,212,255,0.06)",
-                border: "1px dashed rgba(0,212,255,0.22)",
+                background: "var(--new-chat-bg)",
+                border: "1px dashed var(--new-chat-border)",
                 borderRadius: 8,
-                color: "#00d4ff",
+                color: "var(--accent-cyan)",
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -195,13 +195,13 @@ export default function Sidebar({
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.background =
-                  "rgba(0,212,255,0.12)";
+                  "var(--new-chat-hover-bg)";
                 (e.currentTarget as HTMLButtonElement).style.borderColor =
-                  "rgba(0,212,255,0.45)";
+                  "var(--new-chat-hover-border)";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.background =
-                  "rgba(0,212,255,0.06)";
+                  "var(--new-chat-bg)";
                 (e.currentTarget as HTMLButtonElement).style.borderColor =
                   "rgba(0,212,255,0.22)";
               }}
@@ -216,7 +216,7 @@ export default function Sidebar({
                   textAlign: "center",
                   padding: "32px 16px",
                   fontSize: 12,
-                  color: "rgba(255,255,255,0.2)",
+                  color: "var(--empty-text)",
                   fontFamily: "var(--font-mono)",
                 }}
               >
@@ -231,7 +231,7 @@ export default function Sidebar({
                 <div
                   style={{
                     fontSize: 10,
-                    color: "rgba(255,255,255,0.22)",
+                    color: "var(--group-label-text)",
                     letterSpacing: "1.5px",
                     textTransform: "uppercase",
                     fontFamily: "var(--font-mono)",
@@ -252,12 +252,12 @@ export default function Sidebar({
                       marginBottom: 2,
                       border: `1px solid ${
                         activeId === conv.id
-                          ? "rgba(0,212,255,0.15)"
+                          ? "var(--sidebar-item-active-border)"
                           : "transparent"
                       }`,
                       background:
                         activeId === conv.id
-                          ? "rgba(0,212,255,0.07)"
+                          ? "var(--sidebar-item-active-bg)"
                           : "transparent",
                       textAlign: "left",
                       transition: "all 0.15s",
@@ -266,7 +266,7 @@ export default function Sidebar({
                     onMouseEnter={(e) => {
                       if (activeId !== conv.id) {
                         (e.currentTarget as HTMLButtonElement).style.background =
-                          "rgba(255,255,255,0.04)";
+                          "var(--sidebar-item-hover)";
                       }
                     }}
                     onMouseLeave={(e) => {
@@ -282,8 +282,8 @@ export default function Sidebar({
                         fontWeight: 500,
                         color:
                           activeId === conv.id
-                            ? "#e2e8f0"
-                            : "rgba(255,255,255,0.7)",
+                            ? "var(--sidebar-item-active-text)"
+                            : "var(--sidebar-item-text)",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -295,7 +295,7 @@ export default function Sidebar({
                     <div
                       style={{
                         fontSize: 10,
-                        color: "rgba(255,255,255,0.22)",
+                        color: "var(--group-label-text)",
                         fontFamily: "var(--font-mono)",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
@@ -319,8 +319,8 @@ export default function Sidebar({
               {user ? (
                 <div
                   style={{
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.06)",
+                    background: "var(--settings-item-bg)",
+                    border: "1px solid var(--settings-item-border)",
                     borderRadius: 8,
                     padding: "9px 12px",
                   }}
@@ -375,7 +375,7 @@ export default function Sidebar({
                     background: "linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,106,247,0.1))",
                     border: "1px solid rgba(0,212,255,0.2)",
                     borderRadius: 8,
-                    color: "#00d4ff",
+                    color: "var(--accent-cyan)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -398,8 +398,8 @@ export default function Sidebar({
                   <div
                     key={cfg.id}
                     style={{
-                      background: "rgba(255,255,255,0.02)",
-                      border: "1px solid rgba(255,255,255,0.06)",
+                      background: "var(--settings-item-bg)",
+                      border: "1px solid var(--settings-item-border)",
                       borderRadius: 8,
                       padding: "9px 12px",
                       marginBottom: 6,
@@ -413,7 +413,7 @@ export default function Sidebar({
                         fontSize: 12,
                         fontWeight: 600,
                         flex: 1,
-                        color: "rgba(255,255,255,0.7)",
+                        color: "var(--sidebar-item-text)",
                       }}
                     >
                       {cfg.label}
@@ -431,9 +431,9 @@ export default function Sidebar({
                               border: "1px solid rgba(52,168,83,0.2)",
                             }
                           : {
-                              background: "rgba(255,255,255,0.04)",
-                              color: "rgba(255,255,255,0.25)",
-                              border: "1px solid rgba(255,255,255,0.08)",
+                              background: "var(--sidebar-item-hover)",
+                              color: "var(--status-unset-text)",
+                              border: "1px solid var(--status-unset-border)",
                             }),
                       }}
                     >
@@ -443,7 +443,7 @@ export default function Sidebar({
                       onClick={onOpenKeyModal}
                       style={{
                         fontSize: 11,
-                        color: "#00d4ff",
+                        color: "var(--accent-cyan)",
                         cursor: "pointer",
                         background: "none",
                         border: "none",
@@ -467,7 +467,7 @@ export default function Sidebar({
               <p
                 style={{
                   fontSize: 10,
-                  color: "rgba(255,255,255,0.18)",
+                  color: "var(--text-muted)",
                   fontFamily: "var(--font-mono)",
                   lineHeight: 1.7,
                   marginTop: 4,
@@ -487,11 +487,11 @@ export default function Sidebar({
                 rows={5}
                 style={{
                   width: "100%",
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.08)",
+                  background: "var(--settings-item-bg)",
+                  border: "1px solid var(--status-unset-border)",
                   borderRadius: 8,
                   padding: 10,
-                  color: "rgba(255,255,255,0.7)",
+                  color: "var(--sidebar-item-text)",
                   fontSize: 11.5,
                   fontFamily: "var(--font-mono)",
                   lineHeight: 1.65,
@@ -501,10 +501,10 @@ export default function Sidebar({
                   minHeight: 90,
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(0,212,255,0.25)";
+                  e.currentTarget.style.borderColor = "var(--input-focus-border)";
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+                  e.currentTarget.style.borderColor = "var(--settings-textarea-border)";
                 }}
               />
             </div>
@@ -517,10 +517,10 @@ export default function Sidebar({
                 style={{
                   width: "100%",
                   padding: "9px 12px",
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.06)",
+                  background: "var(--settings-item-bg)",
+                  border: "1px solid var(--settings-item-border)",
                   borderRadius: 8,
-                  color: "rgba(255,255,255,0.7)",
+                  color: "var(--sidebar-item-text)",
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -533,7 +533,7 @@ export default function Sidebar({
                   gap: 8,
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-accent)";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.06)";
@@ -547,10 +547,10 @@ export default function Sidebar({
                 style={{
                   width: "100%",
                   padding: "9px 12px",
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.06)",
+                  background: "var(--settings-item-bg)",
+                  border: "1px solid var(--settings-item-border)",
                   borderRadius: 8,
-                  color: "rgba(255,255,255,0.7)",
+                  color: "var(--sidebar-item-text)",
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -562,7 +562,7 @@ export default function Sidebar({
                   gap: 8,
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,212,255,0.3)";
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-accent)";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.06)";
@@ -574,7 +574,7 @@ export default function Sidebar({
               <p
                 style={{
                   fontSize: 10,
-                  color: "rgba(255,255,255,0.18)",
+                  color: "var(--text-muted)",
                   fontFamily: "var(--font-mono)",
                   lineHeight: 1.7,
                   marginTop: 6,
@@ -595,7 +595,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     <div
       style={{
         fontSize: 10,
-        color: "rgba(255,255,255,0.28)",
+        color: "var(--text-muted)",
         letterSpacing: "1.5px",
         textTransform: "uppercase",
         fontFamily: "var(--font-mono)",
@@ -610,7 +610,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
         style={{
           flex: 1,
           height: 1,
-          background: "rgba(255,255,255,0.05)",
+          background: "var(--section-divider)",
         }}
       />
     </div>

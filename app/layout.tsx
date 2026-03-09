@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -23,20 +24,22 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        {children}
-        <Toaster
-          theme="dark"
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: "#13131f",
-              border: "1px solid rgba(0,212,255,0.2)",
-              color: "#e2e8f0",
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "13px",
-            },
-          }}
-        />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          {children}
+          <Toaster
+            theme="system"
+            position="bottom-right"
+            toastOptions={{
+              style: {
+                background: "var(--bg-surface)",
+                border: "1px solid var(--border-accent)",
+                color: "var(--text-primary)",
+                fontFamily: "'Syne', sans-serif",
+                fontSize: "13px",
+              },
+            }}
+          />
+        </ThemeProvider>
       </body>
     </html>
   );
