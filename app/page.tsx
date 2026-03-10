@@ -10,6 +10,7 @@ import { getModelConfig, DEFAULT_MODEL_ID } from "@/lib/models";
 import { generateId, createConversation, deriveTitle } from "@/lib/utils";
 import { createClient } from "@/lib/supabaseClient";
 import { useChatFontSize } from "@/lib/useChatFontSize";
+import { useAutoScroll } from "@/lib/useAutoScroll";
 import {
   loadChats,
   upsertChat,
@@ -57,7 +58,6 @@ export default function HomePage() {
   const [isExtracting, setIsExtracting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -79,10 +79,17 @@ export default function HomePage() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── 实时 upsert 变更的对话到 Supabase ───────────────────────────
+  // ── 同步最新 conversations 到 ref（供 finally 读取完整内容）────
+  const conversationsRef = useRef<Conversation[]>([]);
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
+  // ── 实时 upsert：流式输出中跳过，避免保存截断内容 ────────────
   const prevConvsRef = useRef<Conversation[]>([]);
   useEffect(() => {
     if (!hydrated) return;
+    if (isStreaming) return; // 流式输出中不保存，等 SSE 结束后手动保存
     const prev = prevConvsRef.current;
     const changed = conversations.filter((c) => {
       const old = prev.find((p) => p.id === c.id);
@@ -90,11 +97,12 @@ export default function HomePage() {
     });
     changed.forEach((c) => upsertChat(supabase, c));
     prevConvsRef.current = conversations;
-  }, [conversations, hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [conversations, hydrated, isStreaming]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isStreaming]);
+  // ── 智能滚动：只在底部时自动滚，用户上滑查看历史时不强制滚 ──
+  const { containerRef: msgContainerRef, scrollToBottom } = useAutoScroll(
+    messages.length > 0 ? messages[messages.length - 1]?.content : null
+  );
 
   useEffect(() => {
     const ta = textareaRef.current;
@@ -162,8 +170,12 @@ export default function HomePage() {
   }
 
   // ── 发送消息 ──────────────────────────────────
-  async function handleSend() {
-    const rawInput = inputValue.trim();
+  function handleContinue() {
+    handleSend("请继续生成");
+  }
+
+  async function handleSend(overrideContent?: string) {
+    const rawInput = overrideContent !== undefined ? overrideContent.trim() : inputValue.trim();
     if (!rawInput && !attachedFile) return;
     if (isStreaming) return;
     if (!activeId) return;
@@ -213,9 +225,10 @@ export default function HomePage() {
       return updated;
     });
 
-    setInputValue("");
+    if (overrideContent === undefined) setInputValue("");
     setAttachedFile(null);
     setIsStreaming(true);
+    scrollToBottom(); // 发送新消息时强制滚到底部
 
     const historyForApi = [
       ...activeConv.messages.map((m) => ({
@@ -318,6 +331,15 @@ export default function HomePage() {
     } finally {
       setIsStreaming(false);
       abortControllerRef.current = null;
+
+      // ── SSE 完全结束后，一次性 upsert 完整对话到 Supabase ──
+      const conv = conversationsRef.current.find((c) => c.id === activeId);
+      if (conv) {
+        const lastMsg = conv.messages.at(-1);
+        console.log(`[PolyChat] 完整回复长度: ${lastMsg?.content?.length ?? 0} 字符`);
+        console.log(`[PolyChat] 保存前 messages 长度: ${conv.messages.length} 条`);
+        upsertChat(supabase, conv);
+      }
     }
   }
 
@@ -339,6 +361,37 @@ export default function HomePage() {
         prev.map((c) => (c.id === activeId ? { ...c, modelId } : c))
       );
     }
+  }
+
+  async function handleDeleteConversation(id: string) {
+    await deleteChat(supabase, id);
+    setConversations((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      if (activeId === id) {
+        if (next.length > 0) {
+          setActiveId(next[0].id);
+          setLocalSystemPrompt(next[0].systemPrompt ?? "");
+        } else {
+          const conv = createConversation(selectedModelId, globalSystemPrompt);
+          setActiveId(conv.id);
+          setLocalSystemPrompt(globalSystemPrompt);
+          return [conv];
+        }
+      }
+      return next;
+    });
+    toast.success("已删除对话");
+  }
+
+  function handleRenameConversation(id: string, title: string) {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const updated = { ...c, title, updatedAt: Date.now() };
+        upsertChat(supabase, updated);
+        return updated;
+      })
+    );
   }
 
   async function handleBackup() {
@@ -389,6 +442,7 @@ export default function HomePage() {
 
   return (
     <div
+      className="chat-root"
       style={{
         display: "flex",
         height: "100vh",
@@ -434,6 +488,10 @@ export default function HomePage() {
           onOpenKeyModal={() => setShowKeyModal(true)}
           onBackup={handleBackup}
           onRestoreBackup={handleRestoreBackup}
+          chatFontSize={chatFontSize}
+          onChatFontSizeChange={setChatFontSize}
+          onDeleteConversation={handleDeleteConversation}
+          onRenameConversation={handleRenameConversation}
         />
       </div>
 
@@ -539,6 +597,7 @@ export default function HomePage() {
 
         {/* Messages */}
         <div
+          ref={msgContainerRef}
           style={{
             flex: 1,
             overflowY: "auto",
@@ -551,19 +610,21 @@ export default function HomePage() {
           {messages.length === 0 && (
             <WelcomeScreen modelLabel={currentModel.label} />
           )}
-          {messages.map((msg) => (
+          {messages.map((msg, idx) => (
             <MessageBubble
               key={msg.id}
               message={msg}
               isStreaming={msg.id === streamingMsgId}
               chatFontSize={chatFontSize}
+              isLast={idx === messages.length - 1}
+              onContinue={handleContinue}
             />
           ))}
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Input Area */}
         <div
+          className="input-area"
           style={{
             padding: "12px 24px 20px",
             borderTop: "1px solid var(--border-subtle)",

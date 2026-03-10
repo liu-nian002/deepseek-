@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Search, Trash2, Check, X } from "lucide-react";
 import { createClient } from "@/lib/supabaseClient";
 import ModelSelector from "./ModelSelector";
 import FontSizeControl from "./FontSizeControl";
@@ -24,6 +25,8 @@ interface SidebarProps {
   onRestoreBackup: () => void;
   chatFontSize: string;
   onChatFontSizeChange: (v: string) => void;
+  onDeleteConversation: (id: string) => void;
+  onRenameConversation: (id: string, title: string) => void;
 }
 
 type Tab = "chats" | "settings";
@@ -49,11 +52,61 @@ export default function Sidebar({
   onRestoreBackup,
   chatFontSize,
   onChatFontSizeChange,
+  onDeleteConversation,
+  onRenameConversation,
 }: SidebarProps) {
   const supabase = createClient();
   const [tab, setTab] = useState<Tab>("chats");
 
-  const groups = groupConversationsByDate(conversations);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+
+  function getPreviewText(conv: typeof conversations[0]): string {
+    if (!conv.messages || conv.messages.length === 0) return "暂无消息";
+    const last = conv.messages[conv.messages.length - 1];
+    const raw = last.content || "";
+    const sepIdx = raw.indexOf("\n\n[附件文件内容]:");
+    const text = sepIdx > -1 ? raw.slice(0, sepIdx) : raw;
+    return text.replace(/\n/g, " ").trim().slice(0, 30) || "暂无消息";
+  }
+
+  function getRelativeTime(ts?: number): string {
+    if (!ts) return "";
+    const diff = Date.now() - ts;
+    const s = Math.floor(diff / 1000);
+    if (s < 60) return "刚刚";
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m}分钟前`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}小时前`;
+    if (h < 48) return "昨天";
+    const d = Math.floor(h / 24);
+    if (d < 7) return `${d}天前`;
+    const date = new Date(ts);
+    return `${date.getMonth() + 1}/${date.getDate()}`;
+  }
+
+  function startEdit(conv: typeof conversations[0], e: React.MouseEvent) {
+    e.stopPropagation();
+    setEditingId(conv.id);
+    setEditingTitle(conv.title);
+  }
+
+  function commitEdit(id: string) {
+    const t = editingTitle.trim();
+    if (t) onRenameConversation(id, t);
+    setEditingId(null);
+  }
+
+  const filteredConversations = searchQuery.trim()
+    ? conversations.filter((c) =>
+        c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getPreviewText(c).toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : conversations;
+
+  const groups = groupConversationsByDate(filteredConversations);
 
   return (
     <aside
@@ -177,6 +230,65 @@ export default function Sidebar({
       <div style={{ flex: 1, overflowY: "auto", padding: 8 }}>
         {tab === "chats" ? (
           <>
+            {/* 搜索框 */}
+            <div
+              style={{
+                position: "relative",
+                marginBottom: 8,
+              }}
+            >
+              <Search
+                size={13}
+                style={{
+                  position: "absolute",
+                  left: 9,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "var(--text-muted)",
+                  pointerEvents: "none",
+                }}
+              />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="搜索对话…"
+                style={{
+                  width: "100%",
+                  padding: "7px 10px 7px 28px",
+                  background: "var(--settings-item-bg)",
+                  border: "1px solid var(--settings-item-border)",
+                  borderRadius: 8,
+                  color: "var(--text-primary)",
+                  fontSize: 11.5,
+                  fontFamily: "var(--font-sans)",
+                  outline: "none",
+                  transition: "border-color 0.2s",
+                  boxSizing: "border-box",
+                }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = "var(--border-accent)"; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = "var(--settings-item-border)"; }}
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  style={{
+                    position: "absolute",
+                    right: 7,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    color: "var(--text-muted)",
+                    cursor: "pointer",
+                    padding: 0,
+                    display: "flex",
+                  }}
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+
             {/* 新建对话 */}
             <button
               onClick={onNewConversation}
@@ -199,16 +311,12 @@ export default function Sidebar({
                 fontFamily: "var(--font-sans)",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "var(--new-chat-hover-bg)";
-                (e.currentTarget as HTMLButtonElement).style.borderColor =
-                  "var(--new-chat-hover-border)";
+                (e.currentTarget as HTMLButtonElement).style.background = "var(--new-chat-hover-bg)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--new-chat-hover-border)";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "var(--new-chat-bg)";
-                (e.currentTarget as HTMLButtonElement).style.borderColor =
-                  "rgba(0,212,255,0.22)";
+                (e.currentTarget as HTMLButtonElement).style.background = "var(--new-chat-bg)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--new-chat-border)";
               }}
             >
               ＋ 新建对话
@@ -225,9 +333,9 @@ export default function Sidebar({
                   fontFamily: "var(--font-mono)",
                 }}
               >
-                暂无对话记录
+                {searchQuery ? "无匹配对话" : "暂无对话记录"}
                 <br />
-                点击上方开始
+                {!searchQuery && "点击上方开始"}
               </div>
             )}
 
@@ -246,70 +354,141 @@ export default function Sidebar({
                   {label}
                 </div>
                 {items.map((conv) => (
-                  <button
+                  <div
                     key={conv.id}
-                    onClick={() => onSelectConversation(conv.id)}
-                    style={{
-                      width: "100%",
-                      padding: "9px 10px",
-                      borderRadius: 8,
-                      cursor: "pointer",
-                      marginBottom: 2,
-                      border: `1px solid ${
-                        activeId === conv.id
-                          ? "var(--sidebar-item-active-border)"
-                          : "transparent"
-                      }`,
-                      background:
-                        activeId === conv.id
-                          ? "var(--sidebar-item-active-bg)"
-                          : "transparent",
-                      textAlign: "left",
-                      transition: "all 0.15s",
-                      fontFamily: "var(--font-sans)",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (activeId !== conv.id) {
-                        (e.currentTarget as HTMLButtonElement).style.background =
-                          "var(--sidebar-item-hover)";
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (activeId !== conv.id) {
-                        (e.currentTarget as HTMLButtonElement).style.background =
-                          "transparent";
-                      }
-                    }}
+                    style={{ position: "relative" }}
+                    className="sidebar-conv-item"
                   >
-                    <div
+                    <button
+                      onClick={() => { if (editingId !== conv.id) onSelectConversation(conv.id); }}
                       style={{
-                        fontSize: 12.5,
-                        fontWeight: 500,
-                        color:
-                          activeId === conv.id
-                            ? "var(--sidebar-item-active-text)"
-                            : "var(--sidebar-item-text)",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        marginBottom: 3,
+                        width: "100%",
+                        padding: "8px 32px 8px 10px",
+                        borderRadius: 8,
+                        cursor: "pointer",
+                        marginBottom: 2,
+                        border: `1px solid ${activeId === conv.id ? "var(--sidebar-item-active-border)" : "transparent"}`,
+                        background: activeId === conv.id ? "var(--sidebar-item-active-bg)" : "transparent",
+                        textAlign: "left",
+                        transition: "all 0.15s",
+                        fontFamily: "var(--font-sans)",
+                      }}
+                      onMouseEnter={(e) => {
+                        if (activeId !== conv.id) (e.currentTarget as HTMLButtonElement).style.background = "var(--sidebar-item-hover)";
+                        const del = (e.currentTarget.parentElement as HTMLElement).querySelector(".del-btn") as HTMLElement;
+                        if (del) del.style.opacity = "1";
+                      }}
+                      onMouseLeave={(e) => {
+                        if (activeId !== conv.id) (e.currentTarget as HTMLButtonElement).style.background = "transparent";
+                        const del = (e.currentTarget.parentElement as HTMLElement).querySelector(".del-btn") as HTMLElement;
+                        if (del) del.style.opacity = "0";
                       }}
                     >
-                      {conv.title}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 10,
-                        color: "var(--group-label-text)",
-                        fontFamily: "var(--font-mono)",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
+                      {/* 标题行：可重命名 */}
+                      <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 3 }}>
+                        {editingId === conv.id ? (
+                          <input
+                            autoFocus
+                            value={editingTitle}
+                            onChange={(e) => setEditingTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") commitEdit(conv.id);
+                              if (e.key === "Escape") setEditingId(null);
+                              e.stopPropagation();
+                            }}
+                            onBlur={() => commitEdit(conv.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              flex: 1,
+                              background: "var(--input-bg)",
+                              border: "1px solid var(--accent-cyan)",
+                              borderRadius: 4,
+                              color: "var(--text-primary)",
+                              fontSize: 12,
+                              fontFamily: "var(--font-sans)",
+                              padding: "1px 5px",
+                              outline: "none",
+                            }}
+                          />
+                        ) : (
+                          <div
+                            onDoubleClick={(e) => startEdit(conv, e)}
+                            title="双击重命名"
+                            style={{
+                              flex: 1,
+                              fontSize: 12.5,
+                              fontWeight: 500,
+                              color: activeId === conv.id ? "var(--sidebar-item-active-text)" : "var(--sidebar-item-text)",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {conv.title}
+                          </div>
+                        )}
+                        <span
+                          style={{
+                            fontSize: 9.5,
+                            color: "var(--text-muted)",
+                            fontFamily: "var(--font-mono)",
+                            flexShrink: 0,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {getRelativeTime(conv.updatedAt)}
+                        </span>
+                      </div>
+
+                      {/* 预览文字 */}
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: "var(--text-muted)",
+                          fontFamily: "var(--font-sans)",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {getPreviewText(conv)}
+                      </div>
+                    </button>
+
+                    {/* 删除按钮 */}
+                    <button
+                      className="del-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`确定删除对话「${conv.title}」？`)) {
+                          onDeleteConversation(conv.id);
+                        }
                       }}
+                      title="删除对话"
+                      style={{
+                        position: "absolute",
+                        right: 6,
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        background: "none",
+                        border: "none",
+                        color: "var(--text-muted)",
+                        cursor: "pointer",
+                        padding: 3,
+                        borderRadius: 4,
+                        display: "flex",
+                        alignItems: "center",
+                        opacity: 0,
+                        transition: "opacity 0.15s, color 0.15s",
+                        marginBottom: 2,
+                      }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#f87171"; }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"; }}
                     >
-                      {conv.modelId}
-                    </div>
-                  </button>
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 ))}
               </div>
             ))}

@@ -21,7 +21,15 @@ export async function loadChats(
       return [];
     }
 
-    return (data ?? []).map(rowToConversation);
+    const result = (data ?? []).map(rowToConversation).filter((c) => {
+      if (!Array.isArray(c.messages)) {
+        console.warn(`[chatStorage] 对话 ${c.id} messages 字段异常，已跳过`);
+        return false;
+      }
+      return true;
+    });
+    console.log(`[chatStorage] 加载对话 ${result.length} 条`);
+    return result;
   } catch (err) {
     console.error("[chatStorage] loadChats exception:", err);
     return [];

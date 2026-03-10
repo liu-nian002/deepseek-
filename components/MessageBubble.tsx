@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Copy, Check, RotateCcw } from "lucide-react";
 import { getModelConfig } from "@/lib/models";
 import { FILE_ATTACHMENT_SEPARATOR } from "@/lib/extractText";
 import type { ChatMessage } from "@/lib/types";
@@ -9,6 +10,8 @@ interface MessageBubbleProps {
   message: ChatMessage;
   isStreaming?: boolean;
   chatFontSize?: string;
+  isLast?: boolean;
+  onContinue?: () => void;
 }
 
 function renderContent(content: string) {
@@ -137,8 +140,16 @@ function AttachmentPreview({ fileText }: { fileText: string }) {
   );
 }
 
-export default function MessageBubble({ message, isStreaming, chatFontSize }: MessageBubbleProps) {
+export default function MessageBubble({ message, isStreaming, chatFontSize, isLast, onContinue }: MessageBubbleProps) {
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+
+  function handleCopy() {
+    navigator.clipboard.writeText(message.content).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  }
   const modelConfig = message.modelId ? getModelConfig(message.modelId) : null;
 
   // 检测是否含附件
@@ -179,7 +190,41 @@ export default function MessageBubble({ message, isStreaming, chatFontSize }: Me
       </div>
 
       {/* Content */}
-      <div style={{ maxWidth: "74%" }}>
+      <div style={{ maxWidth: "74%", position: "relative" }}>
+        {/* 复制按钮：AI 消息右上角 hover 显示 */}
+        {!isUser && !isStreaming && (
+          <button
+            onClick={handleCopy}
+            title={copied ? "已复制" : "复制"}
+            style={{
+              position: "absolute",
+              top: -6,
+              right: -6,
+              background: "var(--bg-surface)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: 6,
+              padding: "3px 5px",
+              cursor: "pointer",
+              color: copied ? "var(--accent-cyan)" : "var(--text-muted)",
+              display: "flex",
+              alignItems: "center",
+              transition: "color 0.2s, border-color 0.2s",
+              zIndex: 1,
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-accent)";
+              (e.currentTarget as HTMLButtonElement).style.color = "var(--accent-cyan)";
+            }}
+            onMouseLeave={(e) => {
+              if (!copied) {
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-subtle)";
+                (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)";
+              }
+            }}
+          >
+            {copied ? <Check size={12} /> : <Copy size={12} />}
+          </button>
+        )}
         <div
           style={{
             padding: "11px 15px",
@@ -233,6 +278,39 @@ export default function MessageBubble({ message, isStreaming, chatFontSize }: Me
               <span style={{ color: "var(--accent-cyan)" }}>生成中…</span>
             ) : (
               message.tokenCount && <span>{message.tokenCount} tokens</span>
+            )}
+            {/* 继续生成：只在最后一条非流式 AI 消息显示 */}
+            {isLast && !isStreaming && onContinue && (
+              <button
+                onClick={onContinue}
+                title="继续生成"
+                style={{
+                  marginLeft: "auto",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 3,
+                  background: "none",
+                  border: "1px solid var(--border-subtle)",
+                  borderRadius: 5,
+                  padding: "2px 7px",
+                  cursor: "pointer",
+                  color: "var(--text-muted)",
+                  fontSize: 10,
+                  fontFamily: "var(--font-mono)",
+                  transition: "color 0.15s, border-color 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.color = "var(--accent-cyan)";
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-accent)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)";
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-subtle)";
+                }}
+              >
+                <RotateCcw size={10} />
+                继续生成
+              </button>
             )}
           </div>
         )}

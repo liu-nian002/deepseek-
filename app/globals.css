@@ -289,6 +289,27 @@ body {
 }
 
 /* ─────────────────────────────────────────────
+   手机端适配
+───────────────────────────────────────────── */
+
+/* 动态视口高度：感知 iOS 键盘弹出 */
+.chat-root {
+  height: 100vh;
+}
+@supports (height: 100dvh) {
+  .chat-root {
+    height: 100dvh;
+  }
+}
+
+/* 手机端输入区底部安全区（iOS Home Bar） */
+@media (max-width: 767px) {
+  .input-area {
+    padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
    动画
 ───────────────────────────────────────────── */
 @keyframes fadeSlideIn {
