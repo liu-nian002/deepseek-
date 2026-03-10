@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Trash2, Check, X } from "lucide-react";
+import { Search, Trash2, Check, X, Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabaseClient";
 import ModelSelector from "./ModelSelector";
 import FontSizeControl from "./FontSizeControl";
@@ -60,6 +60,7 @@ export default function Sidebar({
 
   const [searchQuery, setSearchQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
 
   function getPreviewText(conv: typeof conversations[0]): string {
@@ -87,10 +88,9 @@ export default function Sidebar({
     return `${date.getMonth() + 1}/${date.getDate()}`;
   }
 
-  function startEdit(conv: typeof conversations[0], e: React.MouseEvent) {
-    e.stopPropagation();
-    setEditingId(conv.id);
-    setEditingTitle(conv.title);
+  function startEdit(id: string, title: string) {
+    setEditingId(id);
+    setEditingTitle(title);
   }
 
   function commitEdit(id: string) {
@@ -357,31 +357,25 @@ export default function Sidebar({
                   <div
                     key={conv.id}
                     style={{ position: "relative" }}
-                    className="sidebar-conv-item"
+                    onMouseEnter={() => setHoveredId(conv.id)}
+                    onMouseLeave={() => setHoveredId(null)}
                   >
                     <button
                       onClick={() => { if (editingId !== conv.id) onSelectConversation(conv.id); }}
                       style={{
                         width: "100%",
-                        padding: "8px 32px 8px 10px",
+                        padding: "8px 10px",
+                        paddingRight: hoveredId === conv.id ? 60 : 10,
                         borderRadius: 8,
                         cursor: "pointer",
                         marginBottom: 2,
                         border: `1px solid ${activeId === conv.id ? "var(--sidebar-item-active-border)" : "transparent"}`,
-                        background: activeId === conv.id ? "var(--sidebar-item-active-bg)" : "transparent",
+                        background: activeId === conv.id
+                          ? "var(--sidebar-item-active-bg)"
+                          : hoveredId === conv.id ? "var(--sidebar-item-hover)" : "transparent",
                         textAlign: "left",
                         transition: "all 0.15s",
                         fontFamily: "var(--font-sans)",
-                      }}
-                      onMouseEnter={(e) => {
-                        if (activeId !== conv.id) (e.currentTarget as HTMLButtonElement).style.background = "var(--sidebar-item-hover)";
-                        const del = (e.currentTarget.parentElement as HTMLElement).querySelector(".del-btn") as HTMLElement;
-                        if (del) del.style.opacity = "1";
-                      }}
-                      onMouseLeave={(e) => {
-                        if (activeId !== conv.id) (e.currentTarget as HTMLButtonElement).style.background = "transparent";
-                        const del = (e.currentTarget.parentElement as HTMLElement).querySelector(".del-btn") as HTMLElement;
-                        if (del) del.style.opacity = "0";
                       }}
                     >
                       {/* 标题行：可重命名 */}
@@ -392,8 +386,8 @@ export default function Sidebar({
                             value={editingTitle}
                             onChange={(e) => setEditingTitle(e.target.value)}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") commitEdit(conv.id);
-                              if (e.key === "Escape") setEditingId(null);
+                              if (e.key === "Enter") { e.preventDefault(); commitEdit(conv.id); }
+                              if (e.key === "Escape") { e.preventDefault(); setEditingId(null); }
                               e.stopPropagation();
                             }}
                             onBlur={() => commitEdit(conv.id)}
@@ -412,8 +406,6 @@ export default function Sidebar({
                           />
                         ) : (
                           <div
-                            onDoubleClick={(e) => startEdit(conv, e)}
-                            title="双击重命名"
                             style={{
                               flex: 1,
                               fontSize: 12.5,
@@ -456,38 +448,71 @@ export default function Sidebar({
                       </div>
                     </button>
 
-                    {/* 删除按钮 */}
-                    <button
-                      className="del-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (window.confirm(`确定删除对话「${conv.title}」？`)) {
-                          onDeleteConversation(conv.id);
-                        }
-                      }}
-                      title="删除对话"
-                      style={{
-                        position: "absolute",
-                        right: 6,
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        background: "none",
-                        border: "none",
-                        color: "var(--text-muted)",
-                        cursor: "pointer",
-                        padding: 3,
-                        borderRadius: 4,
-                        display: "flex",
-                        alignItems: "center",
-                        opacity: 0,
-                        transition: "opacity 0.15s, color 0.15s",
-                        marginBottom: 2,
-                      }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#f87171"; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"; }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    {/* Hover 时显示：编辑 + 删除按钮 */}
+                    {hoveredId === conv.id && editingId !== conv.id && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          right: 4,
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          display: "flex",
+                          gap: 2,
+                          marginBottom: 2,
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* 重命名按钮 */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startEdit(conv.id, conv.title);
+                          }}
+                          title="重命名"
+                          style={{
+                            background: "var(--bg-surface)",
+                            border: "1px solid var(--border-subtle)",
+                            borderRadius: 4,
+                            color: "var(--text-muted)",
+                            cursor: "pointer",
+                            padding: "3px 4px",
+                            display: "flex",
+                            alignItems: "center",
+                            transition: "color 0.15s",
+                          }}
+                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--accent-cyan)"; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"; }}
+                        >
+                          <Pencil size={11} />
+                        </button>
+                        {/* 删除按钮 */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (window.confirm(`确定删除对话「${conv.title}」？
+此操作不可恢复。`)) {
+                              onDeleteConversation(conv.id);
+                            }
+                          }}
+                          title="删除对话"
+                          style={{
+                            background: "var(--bg-surface)",
+                            border: "1px solid var(--border-subtle)",
+                            borderRadius: 4,
+                            color: "var(--text-muted)",
+                            cursor: "pointer",
+                            padding: "3px 4px",
+                            display: "flex",
+                            alignItems: "center",
+                            transition: "color 0.15s",
+                          }}
+                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#f87171"; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"; }}
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

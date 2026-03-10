@@ -364,34 +364,52 @@ export default function HomePage() {
   }
 
   async function handleDeleteConversation(id: string) {
-    await deleteChat(supabase, id);
-    setConversations((prev) => {
-      const next = prev.filter((c) => c.id !== id);
+    console.log(`[PolyChat] 删除对话 chatId: ${id}`);
+    try {
+      const ok = await deleteChat(supabase, id);
+      if (!ok) throw new Error("Supabase delete 返回失败");
+
+      // 重新拉取最新列表
+      const fresh = await loadChats(supabase);
+      setConversations(fresh);
+
+      // 如果删的是当前对话，切换到最新一条或新建
       if (activeId === id) {
-        if (next.length > 0) {
-          setActiveId(next[0].id);
-          setLocalSystemPrompt(next[0].systemPrompt ?? "");
+        if (fresh.length > 0) {
+          setActiveId(fresh[0].id);
+          setLocalSystemPrompt(fresh[0].systemPrompt ?? "");
         } else {
           const conv = createConversation(selectedModelId, globalSystemPrompt);
           setActiveId(conv.id);
           setLocalSystemPrompt(globalSystemPrompt);
-          return [conv];
+          setConversations([conv]);
         }
       }
-      return next;
-    });
-    toast.success("已删除对话");
+      toast.success("已删除对话");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "未知错误";
+      console.error(`[PolyChat] 删除失败: ${msg}`);
+      toast.error(`删除失败：${msg}`);
+    }
   }
 
-  function handleRenameConversation(id: string, title: string) {
-    setConversations((prev) =>
-      prev.map((c) => {
-        if (c.id !== id) return c;
-        const updated = { ...c, title, updatedAt: Date.now() };
-        upsertChat(supabase, updated);
-        return updated;
-      })
-    );
+  async function handleRenameConversation(id: string, title: string) {
+    console.log(`[PolyChat] 重命名对话 chatId: ${id}, 新标题: ${title}`);
+    try {
+      const conv = conversations.find((c) => c.id === id);
+      if (!conv) throw new Error("对话不存在");
+      const updated = { ...conv, title, updatedAt: Date.now() };
+      const ok = await upsertChat(supabase, updated);
+      if (!ok) throw new Error("Supabase upsert 返回失败");
+
+      // 本地立即更新，再拉取同步
+      setConversations((prev) => prev.map((c) => c.id === id ? updated : c));
+      toast.success("已重命名");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "未知错误";
+      console.error(`[PolyChat] 重命名失败: ${msg}`);
+      toast.error(`重命名失败：${msg}`);
+    }
   }
 
   async function handleBackup() {
