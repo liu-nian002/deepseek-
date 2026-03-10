@@ -14,6 +14,7 @@ import { useAutoScroll } from "@/lib/useAutoScroll";
 import {
   loadChats,
   upsertChat,
+  deleteChat,
   manualBackup,
   listBackups,
   restoreBackup,
